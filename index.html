@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GeoFA Julekalender</title>
+<link rel="icon" href="geofa-logo.jpg">
+<style>
+  :root{
+    --green-900:#0e1d16; --green-800:#132a1f; --green-700:#1c3a2b; --green-600:#27503b;
+    --navy:#16243d;
+    --gold:#e3c27e; --gold-strong:#d4a94f;
+    --red:#a6382f; --red-light:#c44b3f;
+    --cream:#f6efe2; --cream-dim:#cfc3ad; --ink:#1a241e;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    color:var(--cream);background:var(--green-900);line-height:1.55;-webkit-font-smoothing:antialiased}
+  h1,h2,h3,.serif{font-family:Georgia,"Times New Roman",serif}
+  #snow{position:fixed;inset:0;pointer-events:none;z-index:0}
+  a{color:inherit}
+
+  /* hero */
+  .hero{position:relative;z-index:1;min-height:min(72vh,620px);display:flex;align-items:center;justify-content:center;
+    text-align:center;padding:64px 20px 54px;
+    background:linear-gradient(180deg,rgba(14,29,22,.58) 0%,rgba(14,29,22,.38) 42%,rgba(14,29,22,.93) 100%),url('hero.jpg') center 38%/cover no-repeat;
+    border-bottom:3px solid var(--gold-strong)}
+  .hero-inner{max-width:780px;position:relative;z-index:2}
+  .logo{width:78px;height:78px;border-radius:50%;background:#fff;margin:0 auto 20px;display:flex;align-items:center;justify-content:center;
+    box-shadow:0 6px 20px rgba(0,0,0,.4);border:2px solid var(--gold)}
+  .logo img{width:84%;height:84%;object-fit:contain;border-radius:50%}
+  .eyebrow{letter-spacing:.32em;text-transform:uppercase;font-size:13px;color:var(--gold);margin:0 0 14px;font-weight:600}
+  .hero h1{font-size:clamp(38px,7vw,76px);margin:0 0 14px;color:#fff;text-shadow:0 2px 18px rgba(0,0,0,.55);font-weight:700;letter-spacing:.5px}
+  .hero .lead{font-size:clamp(16px,2.3vw,20px);color:var(--cream);text-shadow:0 1px 10px rgba(0,0,0,.6);max-width:640px;margin:0 auto}
+  .hero .lead strong{color:var(--gold)}
+
+  /* bar */
+  .bar{position:relative;z-index:1;display:flex;gap:16px;align-items:center;justify-content:center;flex-wrap:wrap;padding:16px;
+    background:var(--green-800);border-bottom:1px solid rgba(227,194,126,.22);font-size:14px;color:var(--cream-dim)}
+  .bar b{color:var(--gold)}
+  .bar button{background:none;border:1px solid rgba(227,194,126,.4);color:var(--cream-dim);padding:5px 12px;border-radius:999px;cursor:pointer;font-size:13px}
+  .bar button:hover{border-color:var(--gold);color:var(--gold)}
+
+  /* grid — masonry (fine auto-rows + per-item row span), so open cards pack tightly with no gaps */
+  .wrap{position:relative;z-index:1;max-width:1220px;margin:0 auto;padding:44px 24px 68px}
+  .grid{display:grid;grid-template-columns:repeat(6,1fr);column-gap:16px;row-gap:0;grid-auto-rows:2px;grid-auto-flow:row dense}
+  @media(max-width:900px){.grid{grid-template-columns:repeat(4,1fr)}}
+  @media(max-width:560px){.grid{grid-template-columns:repeat(3,1fr)}}
+
+  .door{position:relative}
+  .door.open{grid-column:span 2}
+  @media(max-width:560px){.door.open{grid-column:1 / -1}}
+
+  .box{position:relative;aspect-ratio:1/1;margin-bottom:16px;perspective:1200px}
+
+  .content{position:absolute;inset:0;border-radius:14px;display:flex;flex-direction:column;
+    background:linear-gradient(180deg,#fbf6ec,#f1e6d3);color:var(--ink);
+    border:1px solid var(--gold-strong);box-shadow:inset 0 3px 14px rgba(80,50,20,.18);
+    padding:14px 15px 15px;overflow:hidden;opacity:0;visibility:hidden;transition:opacity .25s ease}
+  .content .k{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#8a6a33;font-weight:700}
+  .content h3{margin:3px 0 9px;font-size:17px;line-height:1.26;color:var(--green-700)}
+  .content .text{font-size:14.5px;line-height:1.55}
+  .content .text p{margin:0 0 10px}
+  .content .text p:last-child{margin-bottom:0}
+  .content a{color:var(--green-700);font-weight:600;text-decoration:underline;text-decoration-color:rgba(28,58,43,.45);text-underline-offset:2px;word-break:break-word}
+  .content a:hover{text-decoration-color:var(--green-700)}
+  .kop{display:block;width:100%;margin-top:12px;border-radius:10px;max-height:210px;object-fit:cover;border:1px solid #d6c4a0}
+  .wfs-tag{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.07em;background:var(--navy);color:#fff;border-radius:4px;padding:1px 5px;vertical-align:middle}
+  .wfs{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11.5px;background:#eaddc2;border:1px solid #d6c4a0;border-radius:6px;padding:1px 6px;color:#4a3a1e;word-break:break-all}
+  .luk{align-self:flex-start;margin-top:12px;background:var(--green-700);color:var(--cream);border:none;border-radius:999px;padding:6px 14px;cursor:pointer;font-size:13px;font-family:inherit}
+  .luk:hover{background:var(--green-600)}
+
+  .flap{position:absolute;top:0;left:0;width:100%;height:100%;border:none;padding:0;cursor:pointer;
+    border-radius:14px;display:flex;align-items:center;justify-content:center;overflow:hidden;font-family:inherit;
+    transform-origin:left center;transform-style:preserve-3d;z-index:2;
+    transition:transform .4s cubic-bezier(.3,.7,.3,1),box-shadow .3s;box-shadow:0 6px 18px rgba(0,0,0,.35);
+    background:repeating-linear-gradient(135deg,rgba(255,255,255,.04) 0 10px,transparent 10px 20px),linear-gradient(160deg,var(--red-light),var(--red));
+    border:1px solid rgba(227,194,126,.55)}
+  .door:nth-child(even) .flap{background:repeating-linear-gradient(135deg,rgba(255,255,255,.05) 0 10px,transparent 10px 20px),linear-gradient(160deg,var(--green-600),var(--green-700))}
+  .flap::before,.flap::after{content:"";position:absolute;background:rgba(227,194,126,.85)}
+  .flap::before{left:calc(50% - 5px);top:0;bottom:0;width:10px}
+  .flap::after{top:calc(50% - 5px);left:0;right:0;height:10px}
+  .num{position:relative;z-index:2;font-family:Georgia,serif;font-weight:700;font-size:clamp(24px,4vw,38px);color:#fff;
+    width:clamp(44px,56%,76px);height:clamp(44px,56%,76px);border-radius:50%;display:flex;align-items:center;justify-content:center;
+    background:rgba(14,29,22,.72);border:2px solid var(--gold);text-shadow:0 1px 4px rgba(0,0,0,.6)}
+  .door:not(.open):hover .flap{transform:translateY(-4px);box-shadow:0 12px 26px rgba(0,0,0,.45)}
+  .flap:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+
+  /* open: a box with the door hinged on the left, swung gently open in 3D; text fills the right */
+  .door.open .box{aspect-ratio:auto;display:flex;flex-direction:row-reverse;align-items:stretch;
+    border-radius:16px;overflow:hidden;background:linear-gradient(180deg,#fbf6ec,#f1e6d3);
+    border:1px solid var(--gold-strong);box-shadow:0 14px 32px rgba(0,0,0,.42)}
+  .door.open .flap{position:relative;inset:auto;flex:0 0 92px;width:92px;height:auto;align-self:stretch;
+    border-radius:0;transform-origin:left center;transform:rotateY(-34deg);box-shadow:16px 0 30px rgba(0,0,0,.3)}
+  .door.open .flap::before{left:calc(50% - 4px);width:8px}
+  .door.open .flap::after{top:calc(50% - 4px);height:8px}
+  .door.open .content{position:relative;inset:auto;flex:1 1 260px;min-width:min(240px,100%);
+    opacity:1;visibility:visible;background:none;border:none;padding:18px 20px 18px 22px;overflow:visible;
+    box-shadow:inset 22px 0 28px -22px rgba(80,50,20,.3)}
+
+  /* finale: door 24 */
+  .door.finale .flap{background:repeating-linear-gradient(135deg,rgba(255,255,255,.08) 0 10px,transparent 10px 20px),linear-gradient(160deg,#f0d085,var(--gold-strong));border-color:#fff}
+  .door.finale .flap::before,.door.finale .flap::after{background:rgba(22,36,61,.5)}
+  .door.finale .num{background:var(--navy);border-color:#fff;color:#fff}
+  .star{position:absolute;top:7px;right:9px;z-index:3;color:#fff;font-size:16px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.4))}
+
+  /* footer */
+  footer{position:relative;z-index:1;border-top:1px solid rgba(227,194,126,.2);background:var(--navy);padding:30px 20px 40px;text-align:center}
+  .foot-brand{font-family:Georgia,serif;color:var(--gold);letter-spacing:.04em;font-size:16px;margin-bottom:12px}
+  .foot-links{display:flex;gap:10px 22px;flex-wrap:wrap;justify-content:center;font-size:14px}
+  .foot-links a{color:var(--cream);text-decoration:none;border-bottom:1px solid rgba(246,239,226,.3);padding-bottom:1px}
+  .foot-links a:hover{color:var(--gold);border-bottom-color:var(--gold)}
+  .foot-note{margin-top:16px;color:var(--cream-dim);font-size:12.5px}
+
+  @media(max-width:560px){ .content h3{font-size:18px} .content .text{font-size:15px} }
+  @media(prefers-reduced-motion:reduce){.flap,.content{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="snow"></canvas>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="logo"><img src="geofa-logo.jpg" alt="GeoFA"></div>
+    <p class="eyebrow">Fra alle os til alle jer</p>
+    <h1>GeoFA&nbsp;Julekalender</h1>
+    <p class="lead">Tak til alle jer, der har hjulpet med at gøre <strong>GeoFA</strong> bedre i året, der er gået. Bag hver låge gemmer sig en lille gave til dig fra <strong>GeoFA-fællesskabet</strong> — åbn dem i det tempo, du har lyst til.</p>
+  </div>
+</header>
+
+<div class="bar">
+  <span><b id="count">0</b> af 24 låger åbne</span>
+  <button id="reset" type="button">Luk alle igen</button>
+</div>
+
+<main class="wrap">
+  <div class="grid" id="grid" aria-label="Julekalender med 24 låger"></div>
+</main>
+
+<footer>
+  <div class="foot-brand">GeoFA-fællesskabet — God jul og godt nytår</div>
+  <div class="foot-links">
+    <a href="https://geofa-kort.geodanmark.dk/app/fkg/?config=/api/v2/configuration/fkg/configuration_fkg_udgivet_5f465f5d3181f687353260.json" target="_blank" rel="noopener">GeoFA-webkortet</a>
+    <a href="https://www.geodanmark.dk/home/vejledninger/geofa/" target="_blank" rel="noopener">Vejledninger</a>
+    <a href="https://github.com/GeoDanmarkGeoFA" target="_blank" rel="noopener">GeoFA på GitHub</a>
+    <a href="mailto:geofa@geodanmark.dk">geofa@geodanmark.dk</a>
+  </div>
+  <div class="foot-note">Geografiske Fagdata i GeoDanmark</div>
+</footer>
+
+<script>
+/* =======================================================================
+   INDHOLD — Lines 24 tekster (ordret). Rediger overskrift (t) og tekst (h) her.
+   ======================================================================= */
+const laager = {
+ 1:{t:"Indsendte brugerønsker", h:`<p>Har du ønsker til tilretning af datamodel? I år er vi opfyldt 16 brugerønsker, bla. felter i Park og Grønne områder</p>`},
+ 2:{t:"GeoFA-chat", h:`<p>Mapcentia har julehygget. Det er blevet til denne lille demo på en GeoFA-chat: <a href="https://geofa-chat.gc2.io/" target="_blank" rel="noopener">Åbn GeoFA-chat</a></p>`},
+ 3:{t:"GeoFA-datasamlinger", h:`<p>GeoFA er udvidet med servicen GeoFA-datasamlinger. Her kan du pt finde data til brug for beregning af OS2-skadesøkonomi. <span class="wfs-tag">WFS</span> <code class="wfs">https://geofa-datasamlinger.geodanmark.dk/ows/datasamlinger/klimatilpasning</code></p>`},
+ 4:{t:"GeoFA på Danmarks Arealinformation", h:`<p>De største datasæt vises nu på Danmarks Miljøportal – arealinfo. Søg efter GeoFA, <a href="https://danmarksarealinformation.miljoeportal.dk/" target="_blank" rel="noopener">Åbn Danmarks Arealinformation</a></p>`},
+ 5:{t:"GeoFA-procesbeskrivelser", h:`<p>GeoFA-driftsgruppen har i løbet af året udarbejdet procesbeskrivelser – det skulle gerne gøre udviklingen hurtigt og god. Og let at overtage, når der kommer nye folk til i driften 😊</p>`},
+ 6:{t:"Julemandens små hjælpere", h:`<p>Tak til alle jer, der har hjulpet i årets løb! Med henvendelser, spørgsmål, ønsker, hjælp til undervisning, udvikling, skøre ideer mm.</p>`},
+ 7:{t:"GeoFA-dashboard", h:`<p>”Kom Dasher, Dancer, Prancer …”. Det er ikke kun julemandens rensdyr, der løber hurtigt – nu kan du også undersøge GeoFA-data gennem et <a href="https://www.geosmeden.dk/geofa_dashboard/" target="_blank" rel="noopener">GeoFA-dashboard</a></p>`},
+ 8:{t:"GeoFA-webkortet", h:`<p>En del af jer har været med til at give <a href="https://geofa-kort.geodanmark.dk/app/fkg/?config=/api/v2/configuration/fkg/configuration_fkg_udgivet_5f465f5d3181f687353260.json" target="_blank" rel="noopener">GeoFA-webkortet</a> en jule-rengøring, så det nu skinner! Bemærk især den nye mulighed for tilknytning af fotos ved digitalisering af data</p>`},
+ 9:{t:"Friluftsrådet er nu en del af fællesskabet", h:`<p>Mange aktører melder sig til data-økosystemet – og tager ansvar for data. Nu er Friluftsrådet på banen – og de overtager dataejerskab og dermed vedligehold af Den blå flagstrand, badepunkter og vinterbadepunkter</p>`},
+ 10:{t:"GeoFA-mailadresse", h:`<p>Ris eller ros? Evt. en ønskeliste! Skriv til GeoFA-driftsgruppen og GeoFA-forum på vores nye mailadresse: <a href="mailto:geofa@geodanmark.dk">geofa@geodanmark.dk</a></p>`},
+ 11:{t:"Nyhedsbreve – målrettet dig", h:`<p>GeoFA har oprettet en række forskellige maillister ift. GeoFA-nyheder. Vi udsender en mail i starten af januar, hvor du kan tilmelde dig de forskellige nyhedsfora.</p>`},
+ 12:{t:"GeoFA-masterclass", h:`<p>I januar afholdte vi for første gang GeoFA-masterclass! 14 skarpe GeoFA-eksperter render nu rundt derude! Du kan kende dem på den hjemmelavede kop 😊 Skal du have en master i GeoFA? <a href="https://www.geodanmark.dk/meeting/geofa-master-class-2028/" target="_blank" rel="noopener">Tilmeld dig næste kursus (2028)</a></p><img class="kop" src="cup.jpg" alt="Håndmalede GeoFA-krus fra masterclass" loading="lazy">`},
+ 13:{t:"Hærvejen er nu en del af fællesskabet", h:`<p>Mange aktører melder sig til data-økosystemet – og tager ansvar for data. Hærvejen er en af dem! Dermed kan du nu slappe af på Hærvejen og nyde andres gode arbejde med digitalisering af ruten.</p>`},
+ 14:{t:"Piktogrammer til dig", h:`<p>GeoFA og Naturstyrelsen har indgået et samarbejde, så piktogrammer nu er koordinerede og udstillet til gratis brug på <a href="https://github.com/GeoDanmarkGeoFA/Grafik" target="_blank" rel="noopener">GitHub (GeoFA/Grafik)</a></p>`},
+ 15:{t:"GeoFA-Qgis-plugin", h:`<p>Her har julemanden virkeligt været i sving! GeoFA-plug-in´et har været på værksted og er nu udvidet, så alle temalag er tilgængelige, og med en opdateret funktionalitet – også hvis du er på Qgis, version 4.0</p>`},
+ 16:{t:"Det rekreative cykelnet", h:`<p>Dansk Kyst og Naturturisme har vasket og gjort data om det rekreative cykelnet om ikke jule-parate så sommer-parate! Datamodel er lettere tilpasset og data er kigget efter i sømmene.</p>`},
+ 17:{t:"GeoFA-kurser", h:`<p>Næste år gemmer på flere gode kurser til dig. Blandt andet de små ”kig-forbi-og-snak-med-os-om-GeoFA”-online webinarer. Se mere om kurserne: <a href="https://www.geodanmark.dk/anvend-geodata/kurser-og-workshops/" target="_blank" rel="noopener">Se kurser og workshops</a></p>`},
+ 18:{t:"Nyt vejledningsunivers", h:`<p>Er du ny GeoFAn – så læs mere om GeoFA i vores NYE vejledningsunivers. Start rejsen her: <a href="https://www.geodanmark.dk/home/vejledninger/geofa/" target="_blank" rel="noopener">Start i vejledningsuniverset</a> og bliv ledt forbi vores online univers på Confluence og vores mere tekniske univers på GitHub.</p>`},
+ 19:{t:"Bevaringsværdige bygninger", h:`<p>Er dit hus bevaringsværdigt? Så find det på GeoFA. Fra oktober har GeoFA været register for de bevaringsværdige bygninger. Over 300.000 ejendomme er dermed flyttet fra det tidligere FBB-register. Du kan <a href="https://confluence.kds.dk/pages/viewpage.action?pageId=273744617" target="_blank" rel="noopener">læse mere om data her</a>.</p>`},
+ 20:{t:"Ny brugerstyring", h:`<p>Mon du bemærket har? Der er kommet en ny login-boks! Det er første skridt mod implementering af ny brugerstyring. Alle eksisterende brugere er flyttet – og håndteres nu gennem KeyCloak. Det betyder, at vi har mulighed for at opsætte en udvidet brugerstyring til din organisation – med unikke bruger-logins med unikke roller. Skriv til <a href="mailto:geofa@geodanmark.dk">geofa@geodanmark.dk</a>, hvis du vil have den nye brugerstyring sat op for din organisation.</p>`},
+ 21:{t:"GeoFA-beredskabsplan", h:`<p>Hvis alt ramler. Så har GeoFA en (beredskabs)plan – som sikrer backup og adgang til data i krisesituationer. <a href="https://confluence.kds.dk/pages/viewpage.action?pageId=254935050" target="_blank" rel="noopener">Find planen her</a></p>`},
+ 22:{t:"GeoFA som indlejret kort", h:`<p>Kan du ikke få nok af GeoFA-data? Så har du mulighed for at indlejre et GeoFA-webkort på din hjemmeside. Find guide til hvordan her: <a href="https://github.com/GeoDanmarkGeoFA/Dokumentation/blob/main/Indlejring_af_webkort.md" target="_blank" rel="noopener">Indlejring af kort</a></p>`},
+ 23:{t:"Kyst-til-kyst stien og Kongeåstien", h:`<p>Mange aktører melder sig til data-økosystemet – og tager ansvar for data. Nu også Kyst-til-kyst stien og Kongeåstien”! Dermed kan du nu slappe af på ruterne og nyde andres gode arbejde med selve digitaliseringen.</p>`},
+ 24:{t:"Nye datasæt i værktøjskassen", h:`<p>Endnu en år er gået! Og mens julefreden sænker sig, kan vi kigge tilbage på de mange nye data: eftersyn af betondækningsgrave, bevaringsværdige bygninger, Lokal afledning af regnvand, eventmodellen og beredskab.</p><p>God jul til jer alle!</p>`}
+};
+
+/* Spredt rækkefølge af numrene i gitteret (som en rigtig julekalender). */
+const layout = [7,19,3,22,11,15, 2,24,9,13,20,5, 17,1,12,23,6,10, 14,8,21,4,18,16];
+
+const STORE="geofa-jul-aabnet";
+let opened=[]; try{ opened=JSON.parse(localStorage.getItem(STORE))||[]; }catch(e){ opened=[]; }
+function save(){ try{ localStorage.setItem(STORE,JSON.stringify(opened)); }catch(e){} }
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+
+const grid=document.getElementById('grid');
+layout.forEach(n=>{
+  const d=document.createElement('div');
+  d.className='door'+(n===24?' finale':'')+(opened.includes(n)?' open':'');
+  d.dataset.n=n;
+  d.innerHTML=
+    '<div class="box">'+
+      '<div class="content">'+
+        '<span class="k">Låge '+n+'</span>'+
+        '<h3>'+esc(laager[n].t)+'</h3>'+
+        '<div class="text">'+laager[n].h+'</div>'+
+        '<button class="luk" type="button">Luk låge</button>'+
+      '</div>'+
+      '<button class="flap" type="button" aria-expanded="'+opened.includes(n)+'" aria-label="Åbn låge '+n+': '+esc(laager[n].t)+'">'+
+        (n===24?'<span class="star" aria-hidden="true">&#9733;</span>':'')+
+        '<span class="num">'+n+'</span>'+
+      '</button>'+
+    '</div>';
+  d.querySelector('.flap').addEventListener('click',()=>toggle(n));
+  d.querySelector('.luk').addEventListener('click',()=>toggle(n,false));
+  const img=d.querySelector('.kop'); if(img) img.addEventListener('load',relayout);
+  grid.appendChild(d);
+});
+
+/* masonry: give each door a grid-row span matching its height (auto-rows 2px, 16px gap) */
+function relayout(){
+  grid.querySelectorAll('.door').forEach(d=>{
+    const box=d.querySelector('.box');
+    const span=Math.max(1,Math.ceil((box.getBoundingClientRect().height+16)/2));
+    d.style.gridRowEnd='span '+span;
+  });
+}
+
+function toggle(n,force){
+  const d=grid.querySelector('.door[data-n="'+n+'"]');
+  const open = force===undefined ? !d.classList.contains('open') : force;
+  d.classList.toggle('open',open);
+  d.querySelector('.flap').setAttribute('aria-expanded',open);
+  const i=opened.indexOf(n);
+  if(open && i<0) opened.push(n);
+  if(!open && i>=0) opened.splice(i,1);
+  save(); updateCount(); relayout();
+  requestAnimationFrame(relayout);
+}
+function updateCount(){ document.getElementById('count').textContent=opened.length; }
+updateCount();
+document.getElementById('reset').onclick=()=>{
+  opened=[]; save(); updateCount();
+  grid.querySelectorAll('.door.open').forEach(d=>{d.classList.remove('open');d.querySelector('.flap').setAttribute('aria-expanded','false');});
+  relayout();
+};
+
+relayout();
+requestAnimationFrame(relayout);
+addEventListener('load',relayout);
+addEventListener('resize',relayout);
+
+/* snow */
+(function(){
+  const c=document.getElementById('snow'), x=c.getContext('2d');
+  let w,h,flakes;
+  const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  function init(){
+    w=c.width=innerWidth; h=c.height=innerHeight;
+    const n=reduce?0:Math.min(90,Math.floor(w/16));
+    flakes=Array.from({length:n},()=>({x:Math.random()*w,y:Math.random()*h,r:Math.random()*2.4+0.8,s:Math.random()*0.6+0.25,d:Math.random()*Math.PI*2}));
+  }
+  function draw(){
+    x.clearRect(0,0,w,h); x.fillStyle='rgba(255,255,255,.7)';
+    flakes.forEach(f=>{x.beginPath();x.arc(f.x,f.y,f.r,0,Math.PI*2);x.fill();f.y+=f.s;f.x+=Math.sin(f.d+=0.01)*0.3;if(f.y>h+5){f.y=-5;f.x=Math.random()*w;}});
+    requestAnimationFrame(draw);
+  }
+  init(); if(!reduce) draw(); addEventListener('resize',init);
+})();
+</script>
+</body>
+</html>
